@@ -4,6 +4,8 @@ An XrmToolBox plugin that creates or updates the modern command bar button that 
 command, from the `dist/deploy.json` written by the build of the starter project, instead of adding
 it by hand in the command designer. Version 1.5.1 (plus CLI workflow on `main`).
 
+**Documentation**: [Command Buttons documentation](https://tc-program-integration.github.io/docs/tools/plugins/command-buttons/)
+
 Clone with the shared kit: `git clone --recurse-submodules https://github.com/TC-Program-Integration/CommandButtons.git`
 (or run `git submodule update --init` after a plain clone). The kit lives in `external/XrmTools.UI`.
 
