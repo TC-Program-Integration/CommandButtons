@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>TCProgramIntegration.CommandButtons</id>
+    <version>$version$</version>
+    <title>Command Buttons</title>
+    <authors>Command Buttons contributors</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/TC-Program-Integration/CommandButtons</projectUrl>
+    <repository type="git" url="https://github.com/TC-Program-Integration/CommandButtons.git" />
+    <description>Create or update modern model-driven command bar buttons from dist/deploy.json and publish the app safely to dev/test.</description>
+    <tags>XrmToolBox Plugin Dataverse ModelDrivenApp CommandBar CommandButtons</tags>
+    <dependencies>
+      <dependency id="XrmToolBox" version="1.2025.10.74" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin\$configuration$\net48\CommandButtons.dll" target="lib\net48\Plugins" />
+    <file src="..\..\README.md" target="README.md" />
+    <file src="..\..\LICENSE" target="LICENSE" />
+  </files>
+</package>
