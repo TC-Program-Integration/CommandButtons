@@ -4,7 +4,7 @@
     <id>TCProgramIntegration.CommandButtons</id>
     <version>$version$</version>
     <title>Command Buttons</title>
-    <authors>Command Buttons contributors</authors>
+    <authors>Mohammed Elhasnaoui</authors>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <license type="expression">MIT</license>
     <readme>README.md</readme>

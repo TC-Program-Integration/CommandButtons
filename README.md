@@ -2,7 +2,7 @@
 
 An XrmToolBox plugin that creates or updates the modern command bar button that runs a feature's
 command, from the `dist/deploy.json` written by the build of the starter project, instead of adding
-it by hand in the command designer. Version 1.5.1 (plus CLI workflow on `main`).
+it by hand in the command designer. Version 1.5.2.
 
 **Documentation**: [Command Buttons documentation](https://tc-program-integration.github.io/docs/tools/plugins/command-buttons/)
 
@@ -11,7 +11,8 @@ Clone with the shared kit: `git clone --recurse-submodules https://github.com/TC
 
 ## What's new
 
-### On `main` (CLI workflow)
+### 1.5.2
+- **Plugin metadata**: set plugin author to Mohammed Elhasnaoui.
 - **CLI workflow (`xtb run command-buttons`)**: validate `dist/deploy.json` offline (`validate`), compare against a model-driven app (`plan`), or interactively/selectively publish to dev/test (`publish`), with interactive session support and `--json` output (requires the `TC-Program-Integration/XrmToolBox` fork CLI host).
 
 ### 1.5.1

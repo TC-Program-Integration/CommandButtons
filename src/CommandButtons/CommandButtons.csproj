@@ -10,8 +10,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
-    <Version>1.5.1</Version>
-    <Company>Command Buttons contributors</Company>
+    <Version>1.5.2</Version>
+    <Company>Mohammed Elhasnaoui</Company>
+    <Authors>Mohammed Elhasnaoui</Authors>
     <Product>Command Buttons</Product>
     <Description>Create or update the modern command bar buttons of your features from dist/deploy.json, and publish the app.</Description>
     <ImplicitUsings>disable</ImplicitUsings>
