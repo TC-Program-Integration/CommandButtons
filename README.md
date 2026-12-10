@@ -2,7 +2,7 @@
 
 An XrmToolBox plugin that creates or updates the modern command bar button that runs a feature's
 command, from the `dist/deploy.json` written by the build of the starter project, instead of adding
-it by hand in the command designer. Version 1.5.2.
+it by hand in the command designer. Version 1.5.3.
 
 **Documentation**: [Command Buttons documentation](https://tc-program-integration.github.io/docs/tools/plugins/command-buttons/)
 
@@ -10,6 +10,9 @@ Clone with the shared kit: `git clone --recurse-submodules https://github.com/TC
 (or run `git submodule update --init` after a plain clone). The kit lives in `external/XrmTools.UI`.
 
 ## What's new
+
+### 1.5.3
+- **NuGet.org & Tool Library packaging**: embedded 80×80 plugin icon (`assets/icon.png`), added Tool Library `.nuspec` metadata (`owners`, `iconUrl`, `summary`, `releaseNotes`, `copyright`), and enabled automated NuGet.org Trusted Publishing.
 
 ### 1.5.2
 - **Plugin metadata**: set plugin author to Mohammed Elhasnaoui.
