@@ -45,7 +45,6 @@ namespace CommandButtons
         private ToolStripComboBox groupBox;
         private ToolStripButton upToDateToggle;
         private ToolStripLabel countLabel;
-        private System.Windows.Forms.Timer filterTimer;
         private ContextMenuStrip listMenu;
         private ToolStripMenuItem compareItem;
         private ListView lv;
@@ -289,17 +288,11 @@ namespace CommandButtons
             upToDateToggle.Name = "showUpToDate";
             countLabel = viewBar.Add(new ToolStripLabel { Name = "count", Visible = false, ToolTipText = "Show how many rows are shown out of all rows" });
 
-            filterTimer = new System.Windows.Forms.Timer { Interval = 250 };
-            filterTimer.Tick += (s, e) =>
-            {
-                filterTimer.Stop();
-                Fill();
-            };
+            var filterTimer = new XrmTools.UI.DebouncedAction(this, Fill);
             filterBox.TextChanged += (s, e) =>
             {
                 clearFilter.Visible = filterBox.Text.Length > 0;
-                filterTimer.Stop();
-                filterTimer.Start();
+                filterTimer.Schedule(filterBox.Text.Length == 0);
             };
             filterBox.TextBox.KeyDown += (s, e) =>
             {

@@ -160,6 +160,21 @@ namespace CommandButtons
             });
         }
 
+        private DeployManifest displayedManifest;
+        private List<CommandPlan> manifestRows;
+        private List<CommandPlan> groupedRows;
+        private ListGrouping cachedGrouping;
+        private readonly Dictionary<CommandPlan, GroupSlot> groupSlots = new Dictionary<CommandPlan, GroupSlot>();
+
+        private GroupSlot SlotFor(CommandPlan plan, bool compared)
+        {
+            // Publish results can change a plan's state in place.
+            if (cachedGrouping == ListGrouping.State) return PlanView.GroupOf(plan, cachedGrouping, compared);
+            if (!groupSlots.TryGetValue(plan, out var slot))
+                groupSlots[plan] = slot = PlanView.GroupOf(plan, cachedGrouping, compared);
+            return slot;
+        }
+
         private void Fill()
         {
             if (lv == null) return;
@@ -170,70 +185,82 @@ namespace CommandButtons
             var compared = plans.Count > 0;
             if (compared) SeedTicks();
 
-            var rows = compared || manifest == null
-                ? plans
-                : manifest.Commands.Select(c => new CommandPlan { Command = c, State = c.Problems.Count > 0 ? CommandState.Invalid : CommandState.UpToDate, Reason = string.Join(" ", c.Problems) }).ToList();
+            if (displayedManifest != manifest)
+            {
+                displayedManifest = manifest;
+                manifestRows = manifest?.Commands.Select(c => new CommandPlan
+                {
+                    Command = c,
+                    State = c.Problems.Count > 0 ? CommandState.Invalid : CommandState.UpToDate,
+                    Reason = string.Join(" ", c.Problems)
+                }).ToList();
+            }
+            var rows = compared || manifest == null ? plans : manifestRows;
             var selectedName = SelectedPlan?.Command.UniqueName;
             var grouping = CurrentGrouping;
+            if (groupedRows != rows || cachedGrouping != grouping)
+            {
+                groupSlots.Clear();
+                groupedRows = rows;
+                cachedGrouping = grouping;
+            }
             var filter = filterBox.Text;
             var visible = rows.Where(p => ShowRow(p, compared, filter)).ToList();
             shown.Clear();
             foreach (var plan in visible) shown.Add(plan);
-            var placed = visible.Select(p => new { Plan = p, Slot = PlanView.GroupOf(p, grouping, compared) }).ToList();
+            var placed = visible.Select(p => new { Plan = p, Slot = SlotFor(p, compared) }).ToList();
 
             var groups = new Dictionary<string, ListViewGroup>(StringComparer.OrdinalIgnoreCase);
-            lv.BeginUpdate();
-            lv.Items.Clear();
-            lv.Groups.Clear();
-            lv.ShowGroups = grouping != ListGrouping.None;
-            if (lv.ShowGroups)
+            try
             {
-                var headings = placed
-                    .GroupBy(p => p.Slot.Title, StringComparer.OrdinalIgnoreCase)
-                    .Select(g => new { Slot = g.First().Slot, Count = g.Count() })
-                    .OrderBy(h => h.Slot.Rank)
-                    .ThenBy(h => h.Slot.Title, StringComparer.CurrentCultureIgnoreCase);
-                foreach (var heading in headings)
+                using (var update = new XrmTools.UI.RowUpdate(lv, value => NameOf((CommandPlan)value) ?? string.Empty))
                 {
-                    var group = new ListViewGroup(heading.Slot.Title + " (" + heading.Count + ")");
-                    lv.Groups.Add(group);
-                    groups[heading.Slot.Title] = group;
+                    lv.ShowGroups = grouping != ListGrouping.None;
+                    if (lv.ShowGroups)
+                    {
+                        var headings = placed
+                            .GroupBy(p => p.Slot.Title, StringComparer.OrdinalIgnoreCase)
+                            .Select(g => new { Slot = g.First().Slot, Count = g.Count() })
+                            .OrderBy(h => h.Slot.Rank)
+                            .ThenBy(h => h.Slot.Title, StringComparer.CurrentCultureIgnoreCase);
+                        foreach (var heading in headings)
+                        {
+                            var group = update.Group(heading.Slot.Title, heading.Slot.Title + " (" + heading.Count + ")");
+                            groups[heading.Slot.Title] = group;
+                        }
+                    }
+
+                    foreach (var row in placed)
+                    {
+                        var plan = row.Plan;
+                        var cells = Cells(plan, compared);
+                        var item = update.Row(plan, row.Slot == null ? null : groups[row.Slot.Title], cells);
+                        item.ForeColor = lv.ForeColor;
+                        item.ToolTipText = plan.Reason;
+                        item.Checked = plan.CanPublish && compared && tickedNames.Contains(NameOf(plan));
+
+                        switch (plan.State)
+                        {
+                            case CommandState.Missing:
+                                item.ForeColor = Theme.RowDone;
+                                break;
+                            case CommandState.Different:
+                                item.ForeColor = Theme.RowReady;
+                                break;
+                            case CommandState.UpToDate:
+                                break;
+                            default:
+                                item.ForeColor = Theme.RowConflict;
+                                break;
+                        }
+
+                        if (!compared && plan.State != CommandState.Invalid) item.ForeColor = Look.Muted;
+                    }
                 }
             }
-
-            foreach (var row in placed)
-            {
-                var plan = row.Plan;
-                var cells = Cells(plan, compared);
-                var item = new ListViewItem(cells[0]) { Tag = plan, UseItemStyleForSubItems = true };
-                for (var i = 1; i < cells.Length; i++) item.SubItems.Add(cells[i]);
-                item.ToolTipText = plan.Reason;
-                item.Checked = plan.CanPublish && compared && tickedNames.Contains(NameOf(plan));
-                if (row.Slot != null) item.Group = groups[row.Slot.Title];
-
-                switch (plan.State)
-                {
-                    case CommandState.Missing:
-                        item.ForeColor = Theme.RowDone;
-                        break;
-                    case CommandState.Different:
-                        item.ForeColor = Theme.RowReady;
-                        break;
-                    case CommandState.UpToDate:
-                        break;
-                    default:
-                        item.ForeColor = Theme.RowConflict;
-                        break;
-                }
-
-                if (!compared && plan.State != CommandState.Invalid) item.ForeColor = Look.Muted;
-                lv.Items.Add(item);
-            }
+            finally { filling = false; }
 
             if (sortClicked) lv.Sort();
-            lv.EndUpdate();
-            filling = false;
-
             SelectRow(selectedName);
             var hiddenTicked = Selected.Count(p => !shown.Contains(p));
             countLabel.Text = $"Showing {visible.Count} of {rows.Count}"

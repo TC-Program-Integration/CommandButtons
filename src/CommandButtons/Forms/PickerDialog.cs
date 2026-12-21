@@ -48,7 +48,8 @@ namespace CommandButtons.Forms
             };
             Native.StyleInput(txtFilter);
             Cue.Set(txtFilter, "Search...");
-            txtFilter.TextChanged += (s, e) => Fill();
+            var txtFilterUpdate = new XrmTools.UI.DebouncedAction(this, Fill);
+            txtFilter.TextChanged += (s, e) => txtFilterUpdate.Schedule(txtFilter.Text.Length == 0);
             top.Controls.Add(txtFilter);
 
             lb = new ListBox

@@ -111,19 +111,7 @@ namespace CommandButtons
         private void GoTo(int nextStep)
         {
             step = Math.Max(StepRepo, Math.Min(StepPublish, nextStep));
-            for (var i = 0; i < pages.Length; i++)
-            {
-                if (pages[i] != null)
-                {
-                    pages[i].Visible = i == step;
-                }
-            }
-
-            RefreshCurrentPage();
-            if (pages[step] is PageHost host)
-            {
-                host.Fit();
-            }
+            XrmTools.UI.RenderUpdates.Transition(pagesHost, pages, step, RefreshCurrentPage);
 
             ArrangeDocking();
         }
@@ -271,10 +259,7 @@ namespace CommandButtons
 
         private void ArrangeDocking()
         {
-            foreach (var control in new Control[] { pagesHost, busyBar, notice, footer, header })
-            {
-                Controls.SetChildIndex(control, Controls.Count - 1);
-            }
+            XrmTools.UI.RenderUpdates.DockOrder(this, pagesHost, busyBar, notice, footer, header);
         }
 
         private void SetBusy(bool running, string message = null)

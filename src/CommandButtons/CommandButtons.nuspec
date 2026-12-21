@@ -15,7 +15,7 @@
     <repository type="git" url="https://github.com/TC-Program-Integration/CommandButtons.git" />
     <summary>Create and update modern model-driven command bar buttons from dist/deploy.json and publish safely to dev/test.</summary>
     <description>Create or update modern model-driven command bar buttons from dist/deploy.json and publish the app safely to dev/test.</description>
-    <releaseNotes>v1.5.3: Packaged for NuGet.org and XrmToolBox Tool Library with embedded icon and metadata; includes GUI + xtb CLI workflow. See https://github.com/TC-Program-Integration/CommandButtons/releases</releaseNotes>
+    <releaseNotes>v1.5.4 Speed up page changes and filtering by reusing command plans, groups and list rows.</releaseNotes>
     <copyright>Copyright (c) 2026 Command Buttons contributors</copyright>
     <tags>XrmToolBox Plugin Dataverse ModelDrivenApp CommandBar CommandButtons</tags>
     <dependencies>
